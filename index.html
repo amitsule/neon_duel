@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Duel — 3D Arena Shooter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game"></div>
+  <div id="damage"></div>
+
+  <div id="hud" class="hidden">
+    <div id="scoreboard">
+      <div class="side you"><span>YOU</span><b id="score-you">0</b></div>
+      <div class="mid"><div id="round-label">ROUND 1</div><small><span id="round-time">0:00</span> · FIRST TO 3</small></div>
+      <div class="side foe"><b id="score-foe">0</b><span>CPU</span></div>
+    </div>
+    <div id="alert" role="status"></div>
+
+    <canvas id="minimap" width="180" height="180" aria-label="Arena minimap"></canvas>
+
+    <div id="floats"></div>
+    <div id="foe-tag"><span id="foe-tag-name"></span><div><i id="foe-tag-bar"></i></div></div>
+    <div id="hurt-dir"></div>
+
+    <div id="left-col">
+    <div id="intel" class="hud-card extra">
+      <div class="card-head"><span id="intel-name"></span><em id="intel-level"></em></div>
+      <div id="intel-action"></div>
+      <div class="row"><span>Sight</span><b id="intel-sight"></b></div>
+      <div class="row"><span>Next shot</span><b id="intel-fire"></b></div>
+      <div class="bar thin"><div id="intel-fire-bar"></div></div>
+      <div id="intel-traits"></div>
+    </div>
+    <ul id="feed" class="extra" aria-live="polite"></ul>
+    </div>
+
+    <div id="combat" class="hud-card extra">
+      <div class="row"><span>Accuracy</span><b id="stat-live-acc"></b></div>
+      <div class="row"><span>Damage dealt</span><b id="stat-dealt"></b></div>
+      <div class="row"><span>Damage taken</span><b id="stat-taken"></b></div>
+      <div class="row"><span>Health packs</span><b id="stat-packs"></b></div>
+    </div>
+
+    <div id="crosshair"><i></i><i></i><i></i><i></i></div>
+    <div id="hitmarker"></div>
+    <div id="threat"></div>
+    <div id="banner"></div>
+    <div id="toast"></div>
+
+    <div class="meter left">
+      <div class="meter-head"><span>HEALTH</span><b id="hp-you-text">100</b></div>
+      <div class="bar"><div id="hp-you"></div></div>
+      <div class="meter-head sub"><span>WEAPON</span><b id="charge-text">READY</b></div>
+      <div class="bar thin"><div id="charge"></div></div>
+    </div>
+
+    <div class="meter right">
+      <div class="meter-head"><span id="foe-label">CPU HEALTH</span><b id="hp-foe-text">100</b></div>
+      <div class="bar"><div id="hp-foe"></div></div>
+      <div class="meter-head sub"><span>DISTANCE</span><b id="distance">0m</b></div>
+    </div>
+
+    <div id="hint"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>←</kbd><kbd>→</kbd> turn <kbd class="wide">SPACE</kbd> fire <kbd>P</kbd> pause <kbd>M</kbd> mute <kbd>H</kbd> HUD</div>
+  </div>
+
+  <div id="menu" class="overlay">
+    <div class="panel menu-panel">
+      <div class="menu-main">
+        <div class="eyebrow">1 v 1 · FIRST PERSON ARENA</div>
+        <h1>NEON <span>DUEL</span></h1>
+        <p class="lede">One arena. One computer opponent. Use the pillars for cover, grab the green health packs, and win three rounds to take the match.</p>
+
+        <div class="controls">
+          <div class="arrows">
+            <kbd class="up">↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>
+      </div>
+        <div class="controls-text">
+          <div><b>Up / Down</b> move forward and back</div>
+          <div><b>Left / Right</b> turn</div>
+          <div><kbd class="wide">SPACE</kbd> fire (hold for rapid fire)</div>
+        </div>
+      </div>
+
+     </div>
+
+      <div class="menu-side">
+        <div class="section-label">CHOOSE YOUR OPPONENT</div>
+        <div id="avatars" role="radiogroup" aria-label="Enemy avatar"></div>
+        <div id="avatar-info">
+          <p id="avatar-desc"></p>
+          <div id="avatar-stats"></div>
+      </div>
+      <div class="diff-hint">Press ↑ ↓ to change opponent</div>
+
+      <div class="section-label">DIFFICULTY</div>
+      <div class="difficulty" role="radiogroup" aria-label="Difficulty">
+        <button data-level="easy" role="radio" aria-checked="false">Easy</button>
+        <button data-level="normal" role="radio" aria-checked="true" class="active">Normal</button>
+        <button data-level="hard" role="radio" aria-checked="false">Hard</button>
+      </div>
+      <div class="diff-hint">Press ← → to change difficulty</div>
+
+      <button id="start" class="primary">ENTER ARENA</button>
+      <div class="diff-hint">or press <kbd class="wide">SPACE</kbd></div>
+     </div>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="panel small">
+      <h2>PAUSED</h2>
+      <button id="resume" class="primary">RESUME</button>
+      <button id="quit" class="secondary">Quit to menu</button>
+    </div>
+  </div>
+
+  <div id="end" class="overlay hidden">
+    <div class="panel small">
+      <div class="eyebrow" id="end-eyebrow">MATCH COMPLETE</div>
+      <h2 id="end-title">VICTORY</h2>
+      <div id="end-score">3 – 0</div>
+      <div class="stats">
+        <div><b id="stat-acc">0%</b><span>Accuracy</span></div>
+        <div><b id="stat-shots">0</b><span>Shots fired</span></div>
+        <div><b id="stat-time">0:00</b><span>Time</span></div>
+      </div>
+      <button id="again" class="primary">REMATCH</button>
+      <button id="to-menu" class="secondary">Main menu</button>
+    </div>
+  </div>
+
+  <div id="error" class="overlay hidden">
+    <div class="panel small">
+      <h2>WebGL unavailable</h2>
+      <p class="lede">This game needs WebGL. Enable hardware acceleration in your browser and reload the page.</p>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="avatars.js"></script>
+  <script src="hud.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
